@@ -7,9 +7,10 @@ import { MedicosModule } from './medicos/medicos.module';
 import { AuthModule } from './auth/auth.module';
 import { APP_GUARD } from '@nestjs/core'; // le dice a Nest que un guard será global.
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard'; // Es el guard que revisa el token JWT.
+import { CitasModule } from './citas/citas.module';
 
 @Module({
-  imports: [PrismaModule, PacientesModule, MedicosModule, AuthModule],
+  imports: [PrismaModule, PacientesModule, MedicosModule, AuthModule, CitasModule],
   controllers: [AppController],
   providers: [
     AppService,
