@@ -130,3 +130,41 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+## 🧭 Pipeline de una petición en NestJS
+
+En una petición como `POST /citas`, NestJS procesa las piezas principales en este orden:
+
+1. **Guards — `JwtAuthGuard` y `RolesGuard`**
+   - Comprueban que exista una sesión válida.
+   - Verifican que el usuario tenga el rol necesario.
+   - Si falla alguno, la petición termina con un error `401` o `403`.
+
+2. **Interceptor — `LoggingInterceptor`**
+   - Empieza a medir el tiempo de la petición.
+   - Permite que la petición continúe hacia el Controller.
+
+3. **Pipe — `ValidationPipe`**
+   - Revisa que el body cumpla con el DTO.
+   - Convierte y valida los datos recibidos.
+   - Si los datos son incorrectos, responde con `400 Bad Request`.
+
+4. **Controller y Service**
+   - `CitasController` recibe la petición.
+   - `CitasService` ejecuta la lógica de negocio.
+   - Antes de crear la cita, utiliza `PacientesService` para verificar que el paciente exista.
+
+5. **Prisma y Exception Filter**
+   - Prisma intenta guardar o consultar los datos.
+   - Si Prisma lanza un error conocido, `PrismaExceptionFilter` lo convierte en una respuesta HTTP entendible.
+
+6. **Interceptor — respuesta final**
+   - `LoggingInterceptor` calcula el tiempo total.
+   - Registra el método, la ruta y los milisegundos utilizados.
+   - La respuesta finalmente llega al cliente.
+
+Ejemplo de log:
+
+```text
+[HTTP] POST /citas — 34ms
+```
