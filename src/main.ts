@@ -3,7 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';  // Activa la validación de todos los DTOs.
 import { PrismaExceptionFilter } from './prisma/prisma-exception.filter'
-
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -16,6 +16,15 @@ async function bootstrap() {
     }),
   );
 app.useGlobalFilters(new PrismaExceptionFilter())
+
+  const document = new DocumentBuilder()
+    .setTitle('Clínica Salud Integral')
+    .setDescription('API de la clínica, migrada a NestJS')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+  const swagger = SwaggerModule.createDocument(app, document);
+    SwaggerModule.setup('api/docs', app, swagger);
 
   await app.listen(process.env.PORT ?? 3000);
 }
