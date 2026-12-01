@@ -5,6 +5,7 @@ import { ValidationPipe } from '@nestjs/common';  // Activa la validación de to
 import { PrismaExceptionFilter } from './prisma/prisma-exception.filter'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { LoggingInterceptor } from './common/logging.interceptor';
+import { ConfigService } from '@nestjs/config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -29,7 +30,10 @@ app.useGlobalFilters(new PrismaExceptionFilter())
   const swagger = SwaggerModule.createDocument(app, document);
     SwaggerModule.setup('api/docs', app, swagger);
 
-  await app.listen(process.env.PORT ?? 3000);
+  const configService = app.get(ConfigService);
+  const port = configService.get<number>('PORT') ?? 3000;
+  
+  await app.listen(port);
 }
 
 void bootstrap();
